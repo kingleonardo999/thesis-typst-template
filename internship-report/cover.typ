@@ -7,12 +7,12 @@
   rect(
     width: 100%,
     height: 100%,
-    stroke: (paint: rgb(52, 113, 176), thickness: 2pt),
+    stroke: (paint: rgb(52, 113, 176), thickness: 2.5pt),
     fill: none,
   ),
 )
 #align(center, [
-  #cover-image("images/电子科技大学-logo-512px.png", width: 18%)
+  #cover-image("images/电子科技大学-logo-512px.png", width: 3.8cm)
   #v(25pt)
   #rect(
     stroke: (dash: "dashed", thickness: 1pt),
