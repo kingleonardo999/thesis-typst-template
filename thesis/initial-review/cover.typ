@@ -1,4 +1,4 @@
-#import "utils.typ": *
+#import "template/utils.typ": *
 
 // --- 封面 ---
 #set page(header: none, footer: none, numbering: none)
@@ -12,7 +12,8 @@
   ),
 )
 #align(center, [
-  #cover-image("images/电子科技大学-logo-512px.png", width: 3.8cm)
+  #v(20pt)
+  #image("images/电子科技大学-logo-512px.png", width: 3.8cm)
   #v(5pt)
   #rect(
     stroke: (dash: "dashed", thickness: 1pt),
@@ -59,7 +60,8 @@
         [专业方向：], underlined-text([待填写]),
         [单位名称：], underlined-text([电子科技大学信息与软件工程学院]),
         [毕设课题：], underlined-text([待填写]),
-        [校内教师：], underlined-text([待填写]),
+        [校外导师：], underlined-text([修改或删除本行]),
+        [校内导师：], underlined-text([待填写]),
       )
     ],
   )

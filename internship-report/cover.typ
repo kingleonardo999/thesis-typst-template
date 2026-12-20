@@ -1,4 +1,4 @@
-#import "utils.typ" : *
+#import "template/utils.typ": *
 
 // --- 封面 ---
 #set page(header: none, footer: none, numbering: none)
@@ -12,7 +12,8 @@
   ),
 )
 #align(center, [
-  #cover-image("images/电子科技大学-logo-512px.png", width: 3.8cm)
+  #v(20pt)
+  #image("images/电子科技大学-logo-512px.png", width: 3.8cm)
   #v(25pt)
   #rect(
     stroke: (dash: "dashed", thickness: 1pt),
@@ -23,7 +24,7 @@
     spacing: 15pt,
     text(font: font-title, size: 28pt, weight: "bold")[企业实习总结报告],
   )
-  #v(50pt)
+  #v(20pt)
   #block(
     width: 100%,
     inset: (left: 11%, right: 11%),
@@ -48,7 +49,7 @@
       #grid(
         columns: (4fr, 7fr),
         align: (left, center),
-        row-gutter: 40pt,
+        row-gutter: 30pt,
         [学　　号：], underlined-text([在此填写学号]),
         [姓　　名：], underlined-text([在此填写姓名]),
         [专业方向：], underlined-text([在此填写专业方向]),

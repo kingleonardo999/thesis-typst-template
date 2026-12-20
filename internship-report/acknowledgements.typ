@@ -1,4 +1,4 @@
-#import "utils.typ" : *
+#import "template/utils.typ": *
 // --- 致谢 ---
 #header-state.update("致 谢")
 #pagebreak()

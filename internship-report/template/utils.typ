@@ -5,15 +5,41 @@
 #let font-title = "SimHei"    // 黑体
 #let font-en = "Times New Roman" // 英文/数字
 #let font-code = "Consolas" // 代码
-#let resume(start, body) = {
-  enum(start: start, body)
+
+// 列表：字体、字号、行距与两端对齐与正文一致；不采用悬挂缩进
+// 版式：每条为普通段落，首行缩进两个全角字符（序号在缩进之内，含序号），回行顶格；序号后空一个半角空格
+// 用法：#ol([第一条], [第二条]) / #ul([甲], [乙]) / #resume(4, [续号条目])
+#let list-indent = 2em
+#let list-gap = 0.5em
+#let list-numbering = "（1）"
+#let list-bullet = "•"
+
+// 列表主体：条目按正文段落排（首行缩进沿用正文设置，回行顶格）
+#let list-body(items, render) = {
+  set par(first-line-indent: (amount: list-indent, all: true))
+  items.enumerate().map(render).join(parbreak())
 }
+
+// 有序列表
+#let ol(..items) = list-body(
+  items.pos(),
+  ((i, item)) => [#numbering(list-numbering, i + 1)#h(list-gap)#item],
+)
+
+// 有序列表：从 start 开始续号，例如 #resume(4, [续号条目])
+#let resume(start, ..items) = list-body(
+  items.pos(),
+  ((i, item)) => [#numbering(list-numbering, i + start)#h(list-gap)#item],
+)
+
+// 无序列表
+#let ul(..items) = list-body(items.pos(), pair => [#list-bullet#h(list-gap)#pair.at(1)])
 
 // 颜色定义
 #let black = rgb("#000000")
 
-// 文档全局标题（用于偶数页页眉）
-#let doc-title = "本科毕业设计（论文）初期报告"
+// 文档全局标题（用于偶数页页眉），由 template.typ 的 report() 通过参数写入
+#let doc-title-state = state("doc-title", "")
 
 // 页眉状态追踪：none 表示正文模式（奇数页=章标题，偶数页=文档标题），字符串表示直接使用该标题
 #let header-state = state("header-state", none)
@@ -23,16 +49,6 @@
 #let tbl-num = counter("tbl-num")
 #let code-num = counter("code-num")
 
-// 封面图片
-#let cover-image(path, width: 80%) = {
-  v(20pt)
-  block(
-    align(center, [
-      #image(path, width: width)
-    ]),
-  )
-}
-
 #let report-header = context {
   let page-num = counter(page).get().first()
   let physical-page = here().page()
@@ -41,7 +57,7 @@
 
   let header-text = if not is-odd {
     // 偶数页页眉固定为文档标题
-    doc-title
+    doc-title-state.get()
   } else if current != none {
     current
   } else {
@@ -53,7 +69,7 @@
       let ch-num = counter(heading).at(ch.location()).first()
       [第#numbering("一", ch-num)章 #ch.body]
     } else {
-      doc-title
+      doc-title-state.get()
     }
   }
 
@@ -127,12 +143,25 @@
   ])
 }
 
-// 公式：居中，右侧编号（编号格式为 (1), (2)...），段前段后 6pt
-#set math.equation(numbering: "(1)")
-#show math.equation: it => {
-  if it.block {
-    block(above: 6pt, below: 6pt, align(center, it))
-  } else {
+// 公式：另起一行居中，右侧分章连续编号 (5-1)，不加引导线；小四(12pt)，单倍行距，段前段后 6pt
+// 模块内的 set/show 不会作用到引用方，故以 show 配方导出：正文写 #show: math-style
+// 公式编号由 math.equation 计数器与当前章号拼接，章号随一级标题更新，计数器随章归零
+#let eq-chapter = state("eq-chapter", 1)
+#let math-style(doc) = {
+  show heading.where(level: 1): it => {
+    eq-chapter.update(counter(heading).get().first())
+    counter(math.equation).update(0)
     it
   }
+  show math.equation: set text(size: 12pt)
+  // 行距不单独调整：正文已为 8pt 行距（小四单倍行距），公式行沿用
+  show math.equation: it => {
+    if it.block {
+      block(above: 6pt, below: 6pt, align(center, it))
+    } else {
+      it
+    }
+  }
+  set math.equation(numbering: (..n) => numbering("(1-1)", eq-chapter.get(), n.pos().first()))
+  doc
 }

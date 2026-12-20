@@ -1,15 +1,13 @@
-#import "utils.typ" : *
-// --- 中文摘要 ---
+#import "template/utils.typ": *
+// --- 中文摘要（页码与页眉已由 template/report.typ 统一设置）---
 #header-state.update("摘 要")
 #pagebreak()
-#set page(header: report-header, footer: report-footer, numbering: "I")
-#counter(page).update(1)
 #align(center, [
   #text(font: (font-en, font-title), size: 15pt, weight: "bold")[摘 要]
 ])
 #v(10pt)
 #par(justify: true, first-line-indent: 2em)[
-  在此撰写中文摘要内容。摘要应简明扼要地概括实习课题的背景、主要工作内容和成果。
+  在此撰写中文摘要内容。摘要应概括实习任务、主要工作内容和取得的成果。
 ]
 
 #v(10pt)
@@ -26,7 +24,7 @@
 #v(10pt)
 #text(font: font-en)[
   #par(justify: true, first-line-indent: 2em)[
-    Write the English abstract here. It should briefly summarize the background, main work, and achievements of the internship project.
+    Write the English abstract here. It should briefly summarize the background, main work, and achievements of the internship.
   ]
 ]
 
