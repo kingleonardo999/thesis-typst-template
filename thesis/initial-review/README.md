@@ -1,119 +1,263 @@
 # 本科毕业设计（论文）初期报告 Typst 模板
 
-电子科技大学信息与软件工程学院本科毕业设计（论文）初期报告模板。支持中英文摘要、章节目录、图表代码自动编号、GB/T 7714 参考文献格式。
+电子科技大学信息与软件工程学院本科毕业设计（论文）初期报告模板。支持中英文摘要、目录、图表代码公式按章编号、GB/T 7714 参考文献。
 
-## 文件结构
+本目录是**独立的 Typst 项目**，所有文件都在本目录内，不依赖其它目录。
 
-```
-├── main.typ               # 入口文件，导入所有模块
-├── utils.typ              # 公共函数：字体、页眉页脚、图表代码编号
-├── cover.typ              # 封面
-├── abstract.typ           # 中英文摘要
-├── content.typ            # 正文（含样式示例，可删除）
-├── acknowledgements.typ   # 致谢
-├── refs.bib               # 参考文献（BibLaTeX 格式）
-├── images/
-│   ├── 电子科技大学-logo-512px.png
-│   └── test-fig-{a,b,c}.svg  # 正文示例图片
-└── README.md
+## 一、快速开始
+
+```bash
+cd thesis/initial-review
+typst compile main.typ      # 编译，生成同目录下的 main.pdf
+typst watch main.typ        # 边写边编译（改了自动重新生成）
 ```
 
-## 使用说明
+用 VSCode 的话装 [Tinymist Typst](https://marketplace.visualstudio.com/items?itemName=myriad-dreamin.tinymist) 插件，打开 `main.typ` 即可实时预览。
 
-编辑 `abstract.typ`、`content.typ`、`acknowledgements.typ` 和 `refs.bib`，分别填写摘要、正文、致谢和参考文献。在本目录运行 `typst compile main.typ` 编译；请确保系统已安装下列字体，首次编译需要获取 `gb7714-bilingual:0.2.3` 包。
+环境要求：
 
-### 全局设置
+- 已安装 [Typst](https://github.com/typst/typst/releases)（`typst --version` 能输出版本号）；
+- 已安装字体 `SimSun`（宋体）、`SimHei`（黑体）、`Times New Roman`、`Consolas`（Windows 自带，其它系统需自行安装，或改 `template/utils.typ` 里的字体变量）；
+- 首次编译会自动下载 `gb7714-bilingual:0.2.3` 参考文献包，需要联网。
 
-在 `main.typ` 和 `utils.typ` 中可调整：
+## 二、你需要改哪些文件
 
-| 配置项 | 默认值 | 说明 |
-|--------|--------|------|
-| 纸张 | A4 | 页面大小 |
-| 页边距 | 左/右 30mm，上/下 30mm | 页边距 |
-| 正文字体 | 宋体 12pt | 中文正文 |
-| 标题字体 | 黑体 | 各级标题 |
-| 英文/数字字体 | Times New Roman | 英文内容 |
-| 代码字体 | Consolas 五号 | 代码块 |
-| 段落行间距 | 8pt | 段落的 leading 设置 |
-| `doc-title` | "本科毕业设计（论文）初期报告" | 偶数页页眉标题 |
+按下面的顺序改，就完成一份报告：
 
-以上均在 `utils.typ` 和 `main.typ` 中定义，按需修改。
+| 顺序 | 文件                   | 改什么                                                         |
+| ---- | ---------------------- | -------------------------------------------------------------- |
+| 1    | `cover.typ`            | 封面信息（学号、姓名、专业方向、单位名称、毕设课题、校内教师） |
+| 2    | `abstract.typ`         | 中文摘要 + 关键词、英文摘要 + Keywords                         |
+| 3    | `chapters/`            | 正文章节（每章一个文件）                                       |
+| 4    | `chapters.typ`         | 章节顺序（新增章节时加一行）                                   |
+| 5    | `acknowledgements.typ` | 致谢                                                           |
+| 6    | `refs.bib`             | 参考文献条目                                                   |
 
-### 封面
+一般**不需要**改 `template/` 下的文件，除非要调整版式（见第六节）。
 
-编辑 `cover.typ`，填写学号、姓名、专业方向、单位名称、毕设课题和校内教师等信息。
+### 1. 封面：`cover.typ`
 
-### 图表代码
+找到 `#grid(...)` 里的各行，把「待填写」替换成自己的信息：
 
-在正文中使用以下函数自动编号（格式为"图 章-序号"、"表 章-序号"、"代码 章-序号"）：
+```typst
+#grid(
+  columns: (3fr, 10fr),
+  align: (left, center),
+  row-gutter: 30pt,
+  [学　　号：], underlined-text([2021000000]),
+  [姓　　名：], underlined-text([张三]),
+  [专业方向：], underlined-text([软件工程]),
+  [单位名称：], underlined-text([电子科技大学信息与软件工程学院]),
+  [毕设课题：], underlined-text([面向企业知识库的检索增强问答系统]),
+  [校外导师：], underlined-text([修改或删除本行]),
+  [校内导师：], underlined-text([王五]),
+)
+```
+
+需要增删行时，保持「标签, 内容」成对出现即可（`underlined-text()` 负责画下划线）。
+
+### 2. 摘要：`abstract.typ`
+
+把「在此撰写中文摘要内容……」那一段替换成自己的摘要，紧随其后是「关键词」；同一文件的后半部分是英文摘要与 Keywords，一并替换。摘要页页码是罗马数字（I、II），由 `template/report.typ` 统一控制，不用手改。
+
+### 3. 正文：`chapters/` + `chapters.typ`
+
+正文按章拆成多个文件，`chapters.typ` 决定顺序：
+
+```typst
+#include "chapters/01-background.typ"
+#include "chapters/02-progress.typ"
+#include "chapters/03-plan.typ"
+```
+
+每个章节文件都以 `= 章标题` 开头，并导入模板函数：
+
+```typst
+#import "../template/utils.typ": *
+
+= 初期工作进展
+
+== 需求分析
+
+正文……
+```
+
+**新增一章**：在 `chapters/` 下新建文件（如 `04-detail.typ`），然后在 `chapters.typ` 里按顺序加一行
+`#include "chapters/04-detail.typ"`。章节编号、目录、页眉都会自动更新，不需要手写「第四章」。
+
+> 章标题用 `=`，节标题用 `==`，小节用 `===`，四级标题用 `====`。
+> 每章会自动另起一页，图表代码公式的编号也会随章重置。
+
+### 4. 致谢：`acknowledgements.typ`
+
+直接替换文件里的正文即可，标题「致 谢」与页眉已经写好。
+
+### 5. 参考文献：`refs.bib` + 正文引用
+
+文献条目写在 `refs.bib`（BibLaTeX 格式，推荐用 Zotero + Better BibTeX 导出后整体替换）。正文中用 `@引用键` 引用：
+
+```typst
+检索增强生成@lewis2020rag 可以缓解模型幻觉。      // 上标 [1]
+多篇一起引用：#multicite("chen2020gpu", "song2026vector")   // 显示 [2-3]
+```
+
+用 `#multicite` 的章节文件需要在开头导入：
+
+```typst
+#import "@preview/gb7714-bilingual:0.2.3": multicite
+```
+
+只有正文中被引用过的条目，才会出现在参考文献里。格式已按 GB/T 7714—2025 排好。
+
+## 三、正文常用写法
+
+下面这些写法在 `chapters/01-background.typ`、`02-progress.typ` 里都有完整例子。
+
+### 标题
+
+```typst
+= 第一章标题        // 章：居中、黑体小三、自动编为「第一章」
+== 第一节标题        // 节：黑体四号
+=== 第一小节标题     // 黑体四号
+==== 四级标题        // 宋体小四
+```
+
+### 列表
+
+本模板的列表是「首行缩进两字符、序号在缩进内、回行顶格」，用下面的函数书写：
+
+```typst
+// 有序列表：（1）（2）（3）……
+#ol(
+  [第一条内容；],
+  [第二条内容；],
+  [第三条内容。],
+)
+
+// 续号：接着上面从（4）开始
+#resume(4,
+  [续号的第一条；],
+  [续号的第二条。],
+)
+
+// 无序列表：•
+#ul(
+  [第一条内容；],
+  [第二条内容。],
+)
+```
+
+需要多级列表时，可直接用 Typst 原生 `-` 并缩进（样式与 `#ul` 略有差异）。
+
+### 图
+
+图片放在本目录的 `images/` 下，章节文件里用 `../images/` 引用。图题在图下方，编号自动为「图 章-序号」。
+
+```typst
+#fig([系统总体架构], [
+  #image("../images/test-fig-a.svg", width: 55%)
+])
+```
+
+图题的标题写成 `[...]`（内容块）而不是 `"..."`，这样标题里可以写公式（如 `$alpha$`）。
+
+### 表
+
+表题在表上方，编号自动为「表 章-序号」。跨页时 `table.header(...)` 会自动重复表头。
+
+```typst
+#tbl([模块职责], table(
+  columns: (auto, 1fr, 1fr),
+  align: (center, left, left),
+  stroke: 0.5pt,
+  inset: (x: 6pt, y: 4pt),
+  table.header([模块], [职责], [技术]),
+  [文档解析], [切分文档], [规则切分],
+  [索引构建], [写入向量], [HNSW],
+))
+```
+
+### 代码
+
+标题在代码上方，外框为黑色实线，编号自动为「代码 章-序号」。
 
 ````typst
-// 图：图题在下
-#fig("图标题", [
-  #image("路径/图片.png", width: 80%)
-])
-
-// 表：表题在上
-#tbl("表标题", table(
-  columns: 4,
-  align: center,
-  ...
-))
-
-// 代码块：标题在上，黑色实线边框
-#codefig("代码标题", [
-  ```lang
-  // 代码内容
+#codefig([向量检索流程], [
+  ```python
+  def search(query, index, k=50):
+      return index.search(encoder.encode(query), k)
   ```
 ])
 ````
 
-### 参考文献
+代码块宽度固定为版心宽度，单行过长会自动折行，建议源码每行不超过 70 个字符。
 
-参考文献使用 GB/T 7714-2025（双语）格式。在正文中通过 `@key` 引用：
+### 公式
 
-```typst
-如 @lewis2020rag 所述...
-引用多篇文献 #multicite("key1", "key2", "key3") 会自动合并。
-```
-
-仅被引用的条目会出现在参考文献列表中。
-
-### 列表
+行内公式用 `$...$`，独立公式用前后带空格的 `$ ... $`，独立公式自动按章编号为「(章-序号)」。
 
 ```typst
-// 有序列表（自动编号（1）（2）...）
-+ 第一项
-+ 第二项
+相似度按 $cos theta$ 计算……
 
-中间打断自动编号
-
-// 续号
-#resume(3)[+ 第三项]
-#resume(4)[+ 第四项]
-
-// 无序列表
-- 一级项
-  - 二级项（缩进两个空格）
+$ "sim"(q, d) = (bold(q) dot bold(d)) / (norm(bold(q)) norm(bold(d))) $
 ```
 
-### 标题层级
+正文中提到公式时直接写「如式 2-1 所示」。
+
+### 分页与页眉
 
 ```typst
-= 第一章标题          // level 1：章标题，居中，黑体小三
-== 第一节标题          // level 2：节标题，顶格，黑体四号
-=== 第一小节标题       // level 3：黑体四号
-==== 四级标题          // level 4：宋体小四
+#pagebreak()                    // 手动分页
+#header-state.update("附 录")   // 临时改变奇数页页眉文字
 ```
 
-每章自动另起一页，图表代码计数器随章重置。
+页眉规则：奇数页显示当前章标题，偶数页显示文档标题（`main.typ` 里的 `doc-title`）。
 
-## 自定义
+## 四、目录结构
 
-- **字体**：修改 `utils.typ` 中的 `font-cn`、`font-title`、`font-en`、`font-code` 变量
-- **颜色**：修改 `utils.typ` 中的颜色变量
-- **页眉**：通过 `header-state.update()` 设置特殊页眉文字
-- **封面图片**：替换 `images/` 目录下的 Logo 图片
+```
+├── main.typ               # 入口：文档标题 + 各部分装配
+├── chapters.typ           # 正文装配：按顺序 include 各章节
+├── chapters/              # 正文，一个文件一章
+│   ├── 01-background.typ
+│   ├── 02-progress.typ
+│   └── 03-plan.typ
+├── template/              # 格式（通常不用改）
+│   ├── report.typ         # 全局版式 + 封面/摘要/目录/正文/致谢/参考文献的顺序
+│   └── utils.typ          # 字体、页眉页脚、图表代码编号、列表等函数
+├── cover.typ              # 封面
+├── abstract.typ           # 中英文摘要
+├── acknowledgements.typ   # 致谢
+├── refs.bib               # 参考文献
+├── images/                # 图片（校徽 + 正文插图）
+└── README.md
+```
+
+## 五、入口文件长什么样
+
+```typst
+#import "template/report.typ": report
+
+#report(
+  doc-title: "本科毕业设计（论文）初期报告",   // 偶数页页眉标题
+  cover: include("cover.typ"),
+  abstract: include("abstract.typ"),
+  body: include("chapters.typ"),
+  acknowledgements: include("acknowledgements.typ"),
+)
+```
+
+## 六、调整版式（可选）
+
+| 想改什么                       | 改哪里                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| 纸张、页边距                   | `template/report.typ` 中的 `set page(...)`                                |
+| 正文字体、字号、行距、首行缩进 | `template/report.typ` 中的 `set text(...)`、`set par(...)`                |
+| 章/节标题字体字号              | `template/report.typ` 中的 `show heading`                                 |
+| 字体名称                       | `template/utils.typ` 中的 `font-cn`、`font-title`、`font-en`、`font-code` |
+| 页眉页脚内容                   | `template/utils.typ` 中的 `report-header`、`report-footer`                |
+| 图/表/代码题注字号             | `template/utils.typ` 中的 `fig()`、`tbl()`、`codefig()`                   |
+| 列表样式                       | `template/utils.typ` 中的 `list-*` 变量                                   |
 
 ## License
 
