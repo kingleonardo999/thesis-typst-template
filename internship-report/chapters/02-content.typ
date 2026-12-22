@@ -32,12 +32,13 @@
 
 == 关键实现
 
-在线检索服务的核心流程是：将用户问题编码为向量，在索引中取回前 $k$ 条候选，再按融合得分排序。向量相似度与融合得分分别由式 2-1、式 2-2 计算。
+在线检索服务的核心流程是：将用户问题编码为向量，在索引中取回前 $k$ 条候选，再按融合得分排序。向量相似度与融合得分分别由#eqref(<sim>)、#eqref(<rank>) 计算。
 
 // 独立公式：前后留空格即为行间公式，自动按章编号为「(章-序号)」
-$ "sim"(q, d) = (bold(q) dot bold(d)) / (norm(bold(q)) norm(bold(d))) $
+// 公式必须命名：在末尾加 <名字>（名字随意），正文用 #eqref(<名字>) 引用
+$ "sim"(q, d) = (bold(q) dot bold(d)) / (norm(bold(q)) norm(bold(d))) $ <sim>
 
-$ "rank"(q, d) = alpha "sim"(q, d) + (1 - alpha) "bm25"(q, d) $
+$ "rank"(q, d) = alpha "sim"(q, d) + (1 - alpha) "bm25"(q, d) $ <rank>
 
 其中 $bold(q)$ 为问题向量，$bold(d)$ 为文档向量，$alpha$ 为向量得分与字面得分的融合权重。
 
@@ -60,9 +61,9 @@ $ "rank"(q, d) = alpha "sim"(q, d) + (1 - alpha) "bm25"(q, d) $
 
 == 效果评测
 
-为评估检索质量，参照向量检索相关研究#multicite("chen2020gpu", "song2026vector")，采用式 2-3 计算前 $k$ 条结果的召回率，并在 300 条真实问句上进行测试，结果如表 2-2 所示。
+为评估检索质量，参照向量检索相关研究#multicite("chen2020gpu", "song2026vector")，采用#eqref(<recall>)计算前 $k$ 条结果的召回率，并在 300 条真实问句上进行测试，结果如表 2-2 所示。
 
-$ "Recall"@k = frac(1, |Q|) sum_(q in Q) frac(|R(q, k) inter G(q)|, |G(q)|) $
+$ "Recall"@k = frac(1, |Q|) sum_(q in Q) frac(|R(q, k) inter G(q)|, |G(q)|) $ <recall>
 
 其中 $Q$ 为问句集合，$R(q, k)$ 为返回的前 $k$ 条结果，$G(q)$ 为该问句的标准答案集合。
 

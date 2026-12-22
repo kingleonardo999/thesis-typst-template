@@ -147,6 +147,30 @@
 // 模块内的 set/show 不会作用到引用方，故以 show 配方导出：正文写 #show: math-style
 // 公式编号由 math.equation 计数器与当前章号拼接，章号随一级标题更新，计数器随章归零
 #let eq-chapter = state("eq-chapter", 1)
+
+// 公式命名与引用
+// 命名：行间公式末尾加 <名字> 标签即可，名字随意，例如
+//   $ "sim"(q, d) = ... $ <sim>
+// 引用：#eqref(<sim>)（亦可写 #eqref("sim")），输出可点击的「公式2-1」，点击跳转到该公式
+// 说明：@标签 / #ref() 引用公式时也按同一格式显示为「公式2-1」（见下方 show ref），不必禁用；
+//   只有要求行间公式必须命名，否则无法引用
+#let eq-text(loc) = {
+  let n = counter(math.equation).at(loc).first()
+  let ch = eq-chapter.at(loc)
+  [公式#numbering("1-1", ch, n)]
+}
+
+#let eqref(target) = context {
+  let lbl = if type(target) == label {
+    target
+  } else if type(target) == str {
+    label(target)
+  } else {
+    panic("eqref 只接受标签或名字，例如 #eqref(<sim>) 或 #eqref(\"sim\")")
+  }
+  link(lbl, eq-text(lbl))
+}
+
 #let math-style(doc) = {
   show heading.where(level: 1): it => {
     eq-chapter.update(counter(heading).get().first())
@@ -157,7 +181,20 @@
   // 行距不单独调整：正文已为 8pt 行距（小四单倍行距），公式行沿用
   show math.equation: it => {
     if it.block {
+      // 行间公式必须命名（名字随意），否则无法被引用
+      if not it.has("label") {
+        panic("行间公式必须命名：在公式末尾写 <名字>，正文用 #eqref(<名字>) 引用")
+      }
       block(above: 6pt, below: 6pt, align(center, it))
+    } else {
+      it
+    }
+  }
+  // @标签 / #ref() 引用公式时也统一显示为「公式2-1」，保持可点击；
+  // form 不是 normal（如 form: "page"）时保留原生行为
+  show ref: it => {
+    if it.element != none and it.element.func() == math.equation and it.form == "normal" {
+      link(it.element.location(), eq-text(it.element.location()))
     } else {
       it
     }

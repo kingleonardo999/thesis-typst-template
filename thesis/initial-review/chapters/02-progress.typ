@@ -32,12 +32,13 @@
 
 == 检索模块设计
 
-在线检索的核心是相似度计算与融合排序。向量相似度按式 2-1 计算，最终的融合得分按式 2-2 计算，其中 $alpha$ 用于平衡向量得分与字面得分的比重。
+在线检索的核心是相似度计算与融合排序。向量相似度按#eqref(<sim>)计算，最终的融合得分按#eqref(<rank>)计算，其中 $alpha$ 用于平衡向量得分与字面得分的比重。
 
 // 独立公式：前后留空格即为行间公式，自动按章编号为「(章-序号)」
-$ "sim"(q, d) = (bold(q) dot bold(d)) / (norm(bold(q)) norm(bold(d))) $
+// 公式必须命名：在末尾加 <名字>（名字随意），正文用 #eqref(<名字>) 引用
+$ "sim"(q, d) = (bold(q) dot bold(d)) / (norm(bold(q)) norm(bold(d))) $ <sim>
 
-$ "rank"(q, d) = alpha "sim"(q, d) + (1 - alpha) "bm25"(q, d) $
+$ "rank"(q, d) = alpha "sim"(q, d) + (1 - alpha) "bm25"(q, d) $ <rank>
 
 检索流程的主要伪代码如代码 2-1 所示。
 
